@@ -20,6 +20,11 @@ OUTPUT_PATH = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
 
 
 def main() -> None:
+    # The gate allows 1..1000 UTF-8 characters; refuse to write an
+    # out-of-range entry rather than ship an invalid one.
+    size = len(FORMULA.encode("utf-8"))
+    if not 1 <= size <= 1000:
+        raise ValueError(f"formula is {size} bytes, gate allows 1..1000")
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(FORMULA)
